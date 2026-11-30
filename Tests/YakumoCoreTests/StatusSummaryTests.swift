@@ -30,7 +30,7 @@ struct StatusSummaryTests {
 
     @Test func ignoresRowsThatAreNotSpaces() {
         let summary = StatusSummary(rows: [
-            .repoHeader(name: "app", root: "/app"), space("a", .working), .addWorktree(repoRoot: "/app"), .settings,
+            .repoHeader(name: "app", root: "/app"), space("a", .working), .addWorktree(repoRoot: "/app"),
         ])
         #expect(summary.entries == [.init(tone: .working, count: 1)])
         #expect(summary.total == 1)

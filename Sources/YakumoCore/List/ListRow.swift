@@ -4,14 +4,12 @@ public enum ListRow: Equatable, Identifiable, Sendable {
     case repoHeader(name: String, root: String?)
     case space(WorkspaceInfo)
     case addWorktree(repoRoot: String)
-    case settings
 
     public var id: String {
         switch self {
         case .repoHeader(_, let root): "repo:\(root ?? "other")"
         case .space(let workspace): workspace.id
         case .addWorktree(let repoRoot): "add:\(repoRoot)"
-        case .settings: "settings"
         }
     }
 

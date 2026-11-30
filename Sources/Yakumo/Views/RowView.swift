@@ -55,8 +55,6 @@ struct RowView: View {
             }
         case .addWorktree:
             Label("Add worktree", systemImage: "plus").foregroundStyle(.secondary)
-        case .settings:
-            Label("Settings", systemImage: "gearshape").foregroundStyle(.secondary)
         }
     }
 }

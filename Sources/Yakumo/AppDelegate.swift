@@ -19,12 +19,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: PanelController?
     private lazy var notices = NoticeController(runner: runner)
     private var startTask: Task<Void, Never>?
-    private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = makeModel()
         notices.attach(model)
-        panel = PanelController(model: model) { [weak self] in self?.openSettings() }
+        panel = PanelController(model: model)
         startTask = Task { await model.start() }
         installMainMenu()
         installStatusItem()
@@ -43,14 +42,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             prFetcher: prFetcher,
             runner: runner
         )
-    }
-
-    private func rebuildModel() {
-        startTask?.cancel()
-        let model = makeModel()
-        notices.attach(model)
-        panel?.replaceModel(model)
-        startTask = Task { await model.start() }
     }
 
     // Not skipped for an accessory app: the menu bar stays hidden, but without a main menu
@@ -82,7 +73,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.image = NSImage(systemSymbolName: "square.stack.3d.up", accessibilityDescription: "Yakumo")
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "パネルを開く", action: #selector(showPanel), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ","))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         for menuItem in menu.items where menuItem.action != #selector(NSApplication.terminate(_:)) {
@@ -94,36 +84,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showPanel() {
         panel?.show()
-    }
-
-    @objc private func showSettings() {
-        openSettings()
-    }
-
-    private func openSettings() {
-        let window = settingsWindow ?? makeSettingsWindow()
-        // Not reusing the previous view: it would keep the unsaved edits and the status line from the last open.
-        let controller = NSHostingController(
-            rootView: SettingsView(configStore: configStore) { [weak self] in self?.rebuildModel() })
-        window.contentViewController = controller
-        window.setContentSize(controller.view.fittingSize)
-        settingsWindow = window
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-    }
-
-    // Not a regular window: the terminal behind the non-activating panel never yields activation,
-    // so a regular window opens behind it.
-    private func makeSettingsWindow() -> NSWindow {
-        let window = KeyablePanel(
-            contentRect: .zero, styleMask: [.titled, .closable, .nonactivatingPanel],
-            backing: .buffered, defer: false)
-        window.title = "Yakumo Settings"
-        window.isReleasedWhenClosed = false
-        window.isFloatingPanel = true
-        window.level = .floating
-        window.hidesOnDeactivate = false
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        return window
     }
 }

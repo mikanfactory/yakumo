@@ -8,7 +8,7 @@ struct CursorTests {
     }
 
     private var rows: [ListRow] {
-        [.repoHeader(name: "A", root: "/a"), space("a1"), space("a2"), .repoHeader(name: "B", root: "/b"), space("b1"), .settings]
+        [.repoHeader(name: "A", root: "/a"), space("a1"), space("a2"), .repoHeader(name: "B", root: "/b"), space("b1"), .addWorktree(repoRoot: "/b")]
     }
 
     @Test func cursorSkipsHeadersAndClamps() {

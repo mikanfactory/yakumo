@@ -10,6 +10,7 @@ herdr のソケット API を叩いて git worktree ごとの Space を管理す
 
 ```bash
 make test      # swift test（Testing 用オプションとカバレッジ付き）
+make icon      # Resources/AppIcon.icns を Scripts/make-icon.swift から作り直す
 make app       # build/Yakumo.app を作る
 make install   # ~/Applications にコピーする
 ```
