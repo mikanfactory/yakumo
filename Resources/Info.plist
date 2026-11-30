@@ -6,6 +6,8 @@
 	<string>dev.mikanfactory.yakumo</string>
 	<key>CFBundleName</key>
 	<string>Yakumo</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleExecutable</key>
 	<string>Yakumo</string>
 	<key>CFBundlePackageType</key>
