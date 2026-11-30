@@ -26,7 +26,7 @@ final class PanelState {
     }
 }
 
-final class KeyablePanel: NSPanel {
+private final class KeyablePanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
@@ -49,17 +49,15 @@ final class PanelController: NSObject, NSWindowDelegate {
     private static let noRepoText = "リポジトリの行で n を押してください"
     private static let noPRText = "この行には PR がありません"
 
-    private var model: AppModel
+    private let model: AppModel
     private let state = PanelState()
     private let panel: KeyablePanel
     private let hosting: NSHostingView<PanelView>
-    private let openSettings: () -> Void
     private var previousApp: NSRunningApplication?
     private var keyMonitor: Any?
 
-    init(model: AppModel, openSettings: @escaping () -> Void) {
+    init(model: AppModel) {
         self.model = model
-        self.openSettings = openSettings
         var style: NSWindow.StyleMask = [.titled, .fullSizeContentView]
         if Self.nonActivating { style.insert(.nonactivatingPanel) }
         panel = KeyablePanel(
@@ -99,7 +97,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         model.setPanelVisible(true)
     }
 
-    // Not restored by default: on resign key, Settings or `o` another window is taking focus,
+    // Not restored by default: on resign key, `o` has another window taking focus,
     // and bringing the previous app back would cover it.
     func hide(restoringFocus: Bool = false) {
         guard panel.isVisible else { return }
@@ -109,14 +107,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         if restoringFocus, !Self.nonActivating, let previousApp, previousApp != NSRunningApplication.current {
             previousApp.activate(from: .current)
         }
-    }
-
-    func replaceModel(_ newModel: AppModel) {
-        let visible = panel.isVisible
-        model.setPanelVisible(false)
-        model = newModel
-        refreshRootView()
-        if visible { newModel.setPanelVisible(true) }
     }
 
     func windowDidResignKey(_ notification: Notification) {
@@ -164,7 +154,6 @@ final class PanelController: NSObject, NSWindowDelegate {
             case "d": if let confirmation = model.requestRemove() { state.mode = .confirmRemove(confirmation) }
             case "o": openPR()
             case "r": Task { await model.refresh() }
-            case ",": showSettings()
             default: return false
             }
         }
@@ -211,7 +200,6 @@ final class PanelController: NSObject, NSWindowDelegate {
                 if await model.activate() { hide(restoringFocus: true) }
             }
         case .addWorktree(let repoRoot): state.begin(.newWorktree(repoRoot: repoRoot))
-        case .settings: showSettings()
         case .repoHeader, nil: break
         }
     }
@@ -250,8 +238,4 @@ final class PanelController: NSObject, NSWindowDelegate {
         NSWorkspace.shared.open(url)
     }
 
-    private func showSettings() {
-        hide()
-        openSettings()
-    }
 }

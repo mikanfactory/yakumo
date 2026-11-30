@@ -320,9 +320,9 @@ struct AppModelTests {
     }
 
     @Test func requestRemoveOnNonSpaceRowReturnsNilSilently() async throws {
-        let h = try await makeHarness()
+        let h = try await makeHarness(workspaces: [space("w1")])
         defer { h.task.cancel() }
-        moveCursor(h.model, to: "settings")
+        moveCursor(h.model, to: "add:/repo")
         #expect(h.model.requestRemove() == nil)
         #expect(h.model.message == nil)
     }
@@ -606,7 +606,7 @@ struct AppModelTests {
         #expect(h.model.prURLForCursor() == URL(string: "https://github.com/o/r/pull/7"))
         moveCursor(h.model, to: "w2")
         #expect(h.model.prURLForCursor() == nil)
-        moveCursor(h.model, to: "settings")
+        moveCursor(h.model, to: "add:/repo")
         #expect(h.model.prURLForCursor() == nil)
     }
 
@@ -624,7 +624,7 @@ struct AppModelTests {
     @Test func workspacesShapeRows() async throws {
         let h = try await makeHarness(workspaces: [space("w1")])
         defer { h.task.cancel() }
-        #expect(h.model.rows.map(\.id) == ["repo:/repo", "w1", "add:/repo", "settings"])
+        #expect(h.model.rows.map(\.id) == ["repo:/repo", "w1", "add:/repo"])
     }
 
     private func recordNotices(_ model: AppModel) -> NoticeLog {

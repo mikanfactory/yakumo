@@ -29,7 +29,6 @@ public enum ListBuilder {
             rows += nonGit.map(ListRow.space)
         }
 
-        rows.append(.settings)
         return rows
     }
 

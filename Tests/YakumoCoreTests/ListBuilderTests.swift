@@ -17,7 +17,6 @@ struct ListBuilderTests {
         #expect(rows == [
             .repoHeader(name: "app", root: "/x/app"), rows[1], .addWorktree(repoRoot: "/x/app"),
             .repoHeader(name: "app", root: "/y/app"), rows[4], .addWorktree(repoRoot: "/y/app"),
-            .settings,
         ])
         #expect(rows[1].id == "a")
         #expect(rows[4].id == "b")
@@ -34,19 +33,18 @@ struct ListBuilderTests {
         #expect(rows.map(\.id) == [
             "repo:/a", "a1", "a2", "add:/a",
             "repo:/b", "b1", "add:/b",
-            "settings",
         ])
     }
 
-    @Test func noWorkspacesLeavesOnlySettings() {
-        #expect(ListBuilder.build(workspaces: []) == [.settings])
+    @Test func noWorkspacesGiveNoRows() {
+        #expect(ListBuilder.build(workspaces: []) == [])
     }
 
     @Test func trailingSlashInRepoRootMergesIntoOneGroup() {
         let rows = ListBuilder.build(
             workspaces: [space("s1", number: 1, root: "/a"), space("s2", number: 2, root: "/a/")]
         )
-        #expect(rows.map(\.id) == ["repo:/a", "s1", "s2", "add:/a", "settings"])
+        #expect(rows.map(\.id) == ["repo:/a", "s1", "s2", "add:/a"])
     }
 
     @Test func nonGitGoesLastWithoutAddWorktree() {
@@ -59,7 +57,6 @@ struct ListBuilderTests {
         #expect(rows == [
             .repoHeader(name: "A", root: "/a"), rows[1], .addWorktree(repoRoot: "/a"),
             .repoHeader(name: "その他", root: nil), rows[4],
-            .settings,
         ])
         #expect(rows[1].id == "a")
         #expect(rows[4].id == "none")

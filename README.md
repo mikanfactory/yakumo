@@ -13,6 +13,7 @@ macOS メニューバー常駐アプリ。ターミナルマルチプレクサ [
 
 ```bash
 make test      # テスト（カバレッジ付き）
+make icon      # Resources/AppIcon.icns を Scripts/make-icon.swift から作り直す
 make app       # build/Yakumo.app を作る（ad-hoc 署名）
 make install   # ~/Applications/Yakumo.app にコピーする
 ```
@@ -28,7 +29,7 @@ make install   # ~/Applications/Yakumo.app にコピーする
 
 ## Usage
 
-ホットキー（既定は Cmd-G、Settings で変更できる）でパネルを開閉する。
+ホットキー（Cmd-G）でパネルを開閉する。
 
 | キー | 動作 |
 |---|---|
@@ -38,7 +39,6 @@ make install   # ~/Applications/Yakumo.app にコピーする
 | `d` | worktree を削除する（linked worktree のみ。ブランチは残る） |
 | `o` | PR をブラウザで開く |
 | `r` | 一覧と PR を取り直す |
-| `,` | Settings を開く |
 | `esc` | パネルを閉じる |
 
 ## Tech Stack
